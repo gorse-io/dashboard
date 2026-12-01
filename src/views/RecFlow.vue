@@ -510,7 +510,7 @@ class IconNode extends HtmlNode {
     // Determine icon based on type
     let iconName = 'settings'; // Default icon
     let nodeText = '';
-    if (properties && properties.name) {
+    if (properties?.name) {
       nodeText = properties.name;
     } else if (text) {
       nodeText = typeof text === 'object' ? text.value : text;
@@ -782,7 +782,7 @@ export default {
       return this.theme === DARK_THEME ? 'vs-dark' : 'vs';
     },
     handleThemeChange(event) {
-      this.theme = event.detail && event.detail.theme ? event.detail.theme : getCurrentTheme();
+      this.theme = event.detail?.theme ? event.detail.theme : getCurrentTheme();
 
       if (this.monaco) {
         this.monaco.editor.setTheme(this.getEditorTheme());
@@ -863,7 +863,7 @@ export default {
       target.dispatchEvent(mouseEvent);
     },
     endTouchMouseDrag() {
-      if (!this.touchGesture || this.touchGesture.mode !== 'mouse') return;
+      if (this.touchGesture?.mode !== 'mouse') return;
 
       this.dispatchTouchMouseEvent('mouseup', this.touchGesture.lastTouch, document);
     },
@@ -938,7 +938,7 @@ export default {
       this.preventTouchDefault(event);
 
       if (this.touchGesture.mode === 'mouse') {
-        const changedTouch = event.changedTouches && event.changedTouches[0];
+        const changedTouch = event.changedTouches?.[0];
         const touchPoint = changedTouch ? this.getTouchPoint(changedTouch) : this.touchGesture.lastTouch;
         this.dispatchTouchMouseEvent('mouseup', touchPoint, document);
       }
@@ -1127,7 +1127,7 @@ export default {
         });
       }
 
-      const rankerRecommenders = (recommend.ranker && recommend.ranker.recommenders) || [];
+      const rankerRecommenders = (recommend.ranker?.recommenders) || [];
 
       if (!rankerEnabled) {
         let directNodeId = null;
@@ -1221,7 +1221,7 @@ export default {
       if (!data) {
         return;
       }
-      if (data.properties && data.properties.readOnly) {
+      if (data.properties?.readOnly) {
         return;
       }
       let text = '';
@@ -1289,7 +1289,7 @@ export default {
     },
     getConnectedRecommenders(nodeId) {
       const graphData = this.lf.getGraphData();
-      const nodeMap = graphData.nodes.reduce((acc, n) => ({ ...acc, [n.id]: n }), {});
+      const nodeMap = Object.fromEntries(graphData.nodes.map(n => [n.id, n]));
       const recommenders = [];
 
       graphData.edges.forEach((edge) => {
@@ -1309,10 +1309,10 @@ export default {
       } if (sourceNode.type === 'collaborative') {
         return 'collaborative';
       } if (sourceNode.type === 'external') {
-        return sourceNode.properties && sourceNode.properties.name ? `external/${sourceNode.properties.name}` : null;
+        return sourceNode.properties?.name ? `external/${sourceNode.properties.name}` : null;
       }
       const p = sourceNode.properties;
-      if (p && p.name) {
+      if (p?.name) {
         if (sourceNode.type === 'non-personalized') {
           return `non-personalized/${p.name}`;
         } if (sourceNode.type === 'user-to-user') {
@@ -1368,7 +1368,7 @@ export default {
       // Base64 encode the script
       const encodedScript = window.btoa(encodeURIComponent(script).replace(
         /%([0-9A-F]{2})/g,
-        (match, p1) => String.fromCharCode(`0x${p1}`),
+        (_match, p1) => String.fromCharCode(`0x${p1}`),
       ));
 
       axios.get('/api/dashboard/external', {
@@ -1379,7 +1379,7 @@ export default {
       }).then((response) => {
         this.previewResult = JSON.stringify(response.data, null, 2);
       }).catch((error) => {
-        if (error.response && error.response.data) {
+        if (error.response?.data) {
           this.previewError = error.response.data;
         } else {
           this.previewError = error.message;
@@ -1451,12 +1451,12 @@ export default {
       const queryTemplate = this.nodeForm.properties.query_template || '';
       const encodedQueryTemplate = window.btoa(encodeURIComponent(queryTemplate).replace(
         /%([0-9A-F]{2})/g,
-        (match, p1) => String.fromCharCode(`0x${p1}`),
+        (_match, p1) => String.fromCharCode(`0x${p1}`),
       ));
       const documentTemplate = this.nodeForm.properties.document_template || '';
       const encodedDocumentTemplate = window.btoa(encodeURIComponent(documentTemplate).replace(
         /%([0-9A-F]{2})/g,
-        (match, p1) => String.fromCharCode(`0x${p1}`),
+        (_match, p1) => String.fromCharCode(`0x${p1}`),
       ));
 
       axios.get('/api/dashboard/ranker/prompt', {
@@ -1472,7 +1472,7 @@ export default {
         this.rankerPreviewResult = JSON.stringify(response.data, null, 2);
         this.rankerDocumentPreviewResult = null;
       }).catch((error) => {
-        if (error.response && error.response.data) {
+        if (error.response?.data) {
           this.rankerPreviewError = typeof error.response.data === 'string'
             ? error.response.data
             : JSON.stringify(error.response.data, null, 2);
@@ -1603,7 +1603,7 @@ export default {
         const node = data.nodes.find((n) => n.type === type);
         let finalOrder = [];
 
-        if (node && node.properties && node.properties.recommenders) {
+        if (node?.properties?.recommenders) {
           // Use saved order, filter out disconnected
           finalOrder = node.properties.recommenders.filter((r) => connected.includes(r));
           // Append any new connections not in saved order
@@ -1720,7 +1720,7 @@ export default {
           this.showSuccess('Configuration saved successfully!');
         })
         .catch((error) => {
-          if (error.response && error.response.data) {
+          if (error.response?.data) {
             this.showDanger(`Failed to save configuration: ${error.response.data}`);
           } else {
             this.showDanger(`Failed to save configuration: ${error.message}`);
@@ -1736,7 +1736,7 @@ export default {
           this.showSuccess('Configuration cleared successfully!');
         })
         .catch((error) => {
-          if (error.response && error.response.data) {
+          if (error.response?.data) {
             this.showDanger(`Failed to clear configuration: ${error.response.data}`);
           } else {
             this.showDanger(`Failed to clear configuration: ${error.message}`);

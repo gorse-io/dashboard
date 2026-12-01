@@ -36,7 +36,7 @@ export function getStoredTheme() {
   try {
     const theme = window.localStorage.getItem(THEME_STORAGE_KEY);
     return theme === DARK_THEME || theme === LIGHT_THEME ? theme : null;
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -87,7 +87,7 @@ export function setTheme(theme) {
   if (canUseDOM()) {
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, normalizedTheme);
-    } catch (error) {
+    } catch {
       // Ignore storage failures so theme switching still works for the current page.
     }
   }

@@ -5,7 +5,7 @@ Chart.controllers.LineWithLine = Chart.controllers.line.extend({
   draw(ease) {
     Chart.controllers.line.prototype.draw.call(this, ease);
 
-    if (this.chart.tooltip._active && this.chart.tooltip._active.length) {
+    if (this.chart.tooltip._active?.length) {
       const activePoint = this.chart.tooltip._active[0];
       const { ctx } = this.chart;
       const { x } = activePoint.tooltipPosition();

@@ -103,7 +103,9 @@ export default {
           buffer += decoder.decode(value, { stream: true });
           const events = buffer.split('\n\n');
           buffer = events.pop();
-          events.forEach((event) => this.renderChatCompletionEvents(event, assistantIndex));
+          events.forEach((event) => {
+            this.renderChatCompletionEvents(event, assistantIndex);
+          });
           read();
         });
         read();
