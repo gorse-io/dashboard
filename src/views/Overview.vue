@@ -98,7 +98,7 @@ export default {
           const prev = item[item.length - 2];
           return last - prev;
         });
-        this.timeseriesIncrease = this.timeseriesIncrease.map((item, idx) => {
+        this.timeseriesIncrease = this.timeseriesIncrease.map((_item, idx) => {
           if (this.timeseriesPercentages[idx] >= 0) return true;
           return false;
         });

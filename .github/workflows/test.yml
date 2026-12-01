@@ -5,6 +5,16 @@ on:
     branches: [ master ]
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: biomejs/setup-biome@v2
+        with:
+          version: 2.6.9
+      - name: Lint JavaScript and Vue files
+        run: git ls-files -z -- '*.js' '*.vue' | xargs -0 biome lint --error-on-warnings
+
   build:
     strategy:
       matrix:

@@ -49,7 +49,9 @@ function createEventHub() {
         return;
       }
 
-      listeners[event].forEach(callback => callback(...args));
+      listeners[event].forEach(callback => {
+        callback(...args);
+      });
     },
   };
 }

@@ -204,7 +204,7 @@ export default {
       return { begin, end };
     },
     getXAxisTickLimit(pointCount) {
-      const chartElement = this.$refs.canvas && this.$refs.canvas.parentElement;
+      const chartElement = this.$refs.canvas?.parentElement;
       const width = chartElement ? chartElement.clientWidth : window.innerWidth;
 
       if (pointCount <= 0) {
@@ -329,7 +329,7 @@ export default {
 
           // They can still be triggered on hover.
           const buoMeta = BlogUsersOverview.getDatasetMeta(0);
-          if (buoMeta && buoMeta.data && buoMeta.data.length > 0) {
+          if (buoMeta?.data && buoMeta.data.length > 0) {
             buoMeta.data[0]._model.radius = 0;
             buoMeta.data[buoMeta.data.length - 1]._model.radius = 0;
           }
