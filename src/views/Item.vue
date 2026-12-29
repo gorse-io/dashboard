@@ -91,6 +91,17 @@
                 </d-input-group>
               </d-col>
             </d-row>
+            <d-input-group prepend="Score">
+              <d-input
+                v-model="score"
+                aria-label="Score"
+                @keyup.enter="loadItems"
+                placeholder="Expression using score and item (leave blank for default ranking)" />
+              <d-input-group-addon append>
+                <d-button class="btn-white" @click="loadItems">Apply</d-button>
+              </d-input-group-addon>
+            </d-input-group>
+            <div v-if="error" class="text-danger mt-2" role="alert">{{ error }}</div>
           </div>
           <div class="card-body p-0 pb-3">
             <div class="table-responsive">
@@ -154,6 +165,9 @@ export default {
       recommender: '',
       categories: [''],
       category: '',
+      score: '',
+      error: '',
+      requestId: 0,
     };
   },
   created() {
@@ -193,29 +207,34 @@ export default {
     },
     changeRecommender(value) {
       this.recommender = value;
-      axios({
-        method: 'get',
-        url: `/api/dashboard/item-to-item/${value}/${this.item_id}`,
-        params: {
-          category: this.category === '' ? null : this.category,
-        },
-      }).then((response) => {
-        this.items = response.data;
-        this.last_modified = response.headers['last-modified'];
-      });
+      this.loadItems();
     },
-    changeCategory(event) {
-      this.category = event;
-      axios({
-        method: 'get',
-        url: `/api/dashboard/item-to-item/neighbors/${this.item_id}`,
-        params: {
-          category: event === '' ? null : event,
-        },
-      }).then((response) => {
+    changeCategory(value) {
+      this.category = value;
+      this.loadItems();
+    },
+    async loadItems() {
+      this.requestId += 1;
+      const { requestId } = this;
+      this.error = '';
+      try {
+        const response = await axios({
+          method: 'get',
+          url: `/api/dashboard/item-to-item/${this.recommender}/${this.item_id}`,
+          params: {
+            category: this.category || null,
+            score: this.score.trim() || null,
+          },
+        });
+        if (requestId !== this.requestId) return;
         this.items = response.data;
         this.last_modified = response.headers['last-modified'];
-      });
+      } catch (error) {
+        if (requestId !== this.requestId) return;
+        this.items = [];
+        this.last_modified = undefined;
+        this.error = error.response?.data || error.message;
+      }
     },
     fold: utils.fold,
     stringify: utils.stringify,
